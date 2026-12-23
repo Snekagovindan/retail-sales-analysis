@@ -97,24 +97,40 @@ for name, q in queries.items():
 conn.close()
 
 # ---------- 5. Charts ----------
-plt.rcParams.update({"figure.figsize": (9, 5), "axes.titlesize": 13})
+plt.rcParams.update({"figure.figsize": (9, 5), "axes.titlesize": 14, "font.size": 11})
+LAKH = 100000
 def save(fig, name):
     fig.tight_layout(); fig.savefig(OUT / name, dpi=150); plt.close(fig)
+def lakh_labels(ax, bars, horizontal=False):
+    for b in bars:
+        v = b.get_width() if horizontal else b.get_height()
+        label = f"₹{v/LAKH:.1f} lakh"
+        if horizontal:
+            ax.text(v + max(ax.get_xlim()[1],1)*0.01, b.get_y()+b.get_height()/2, label, va="center", fontsize=10)
+        else:
+            ax.text(b.get_x()+b.get_width()/2, v, label, ha="center", va="bottom", fontsize=10)
 
-fig, ax = plt.subplots(); by_month.plot(ax=ax, marker="o", color="#2563eb")
-ax.set_title("Monthly Revenue Trend (2025)"); ax.set_ylabel("Revenue (₹)"); ax.grid(alpha=.3)
-save(fig, "monthly_revenue.png")
+fig, ax = plt.subplots(); (by_month/LAKH).plot(ax=ax, marker="o", color="#2563eb", linewidth=2.5)
+ax.set_title("Monthly Revenue Trend (2025)\nSample retail data • completed orders only", loc="left")
+ax.set_ylabel("Revenue (₹ lakh)"); ax.grid(alpha=.3); save(fig, "monthly_revenue.png")
 
-fig, ax = plt.subplots(); by_category.plot(kind="bar", ax=ax, color="#0ea5e9")
-ax.set_title("Revenue by Category"); ax.set_ylabel("Revenue (₹)"); plt.setp(ax.get_xticklabels(), rotation=20, ha="right")
+fig, ax = plt.subplots(); bars = ax.bar(by_category.index, by_category.values, color=["#2563eb","#0ea5e9","#8b5cf6","#f59e0b","#10b981"])
+ax.set_title("Revenue by Category\nElectronics drives over a third of revenue", loc="left")
+ax.set_ylabel("Revenue (₹ lakh)"); ax.set_ylim(0, by_category.max()*1.18)
+ax.yaxis.set_major_formatter(lambda x, pos: f"{x/LAKH:.0f}")
+plt.setp(ax.get_xticklabels(), rotation=20, ha="right"); lakh_labels(ax, bars)
 save(fig, "revenue_by_category.png")
 
-fig, ax = plt.subplots(); by_city.plot(kind="barh", ax=ax, color="#8b5cf6")
-ax.set_title("Revenue by City"); ax.set_xlabel("Revenue (₹)")
+fig, ax = plt.subplots(); bars = ax.barh(by_city.index[::-1], by_city.values[::-1], color="#8b5cf6")
+ax.set_title("Revenue by City\nSample retail data • completed orders only", loc="left")
+ax.set_xlabel("Revenue (₹ lakh)"); ax.set_xlim(0, by_city.max()*1.25)
+ax.xaxis.set_major_formatter(lambda x, pos: f"{x/LAKH:.0f}"); lakh_labels(ax, bars, horizontal=True)
 save(fig, "revenue_by_city.png")
 
-fig, ax = plt.subplots(); top_products.plot(kind="barh", ax=ax, color="#f59e0b")
-ax.set_title("Top 10 Products by Revenue"); ax.set_xlabel("Revenue (₹)")
+fig, ax = plt.subplots(); bars = ax.barh(top_products.index[::-1], top_products.values[::-1], color="#f59e0b")
+ax.set_title("Top 10 Products by Revenue\nSample retail data • completed orders only", loc="left")
+ax.set_xlabel("Revenue (₹ lakh)"); ax.set_xlim(0, top_products.max()*1.3)
+ax.xaxis.set_major_formatter(lambda x, pos: f"{x/LAKH:.1f}"); lakh_labels(ax, bars, horizontal=True)
 save(fig, "top_products.png")
 
 fig, ax = plt.subplots(); by_payment.plot(kind="pie", ax=ax, autopct="%1.1f%%", startangle=90)

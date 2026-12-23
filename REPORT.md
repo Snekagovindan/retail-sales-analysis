@@ -1,7 +1,7 @@
 # Retail Sales Analysis — Project Report
 **By Sneka G** | Python (Pandas, Matplotlib) + SQL (SQLite)
 
-> Dataset: realistic sample retail data generated for this portfolio project
+> Dataset: realistic sample/synthetic retail data generated for this portfolio project
 > (3,000 orders, Jan–Dec 2025). Methods are the same as used on real sales data.
 
 ## Business questions
@@ -27,7 +27,7 @@
 - **Return rate:** 5.8%
 
 ## Recommendations
-- Protect stock and promotions for Electronics, the biggest revenue driver.
+- Electronics drives over a third of revenue, so stock-outs there would hurt most — protect stock and promotions for Electronics first.
 - Plan campaigns before the peak month (2025-02) and investigate low months.
 - Focus marketing on Chennai and Bengaluru, while testing offers in smaller cities.
 - Keep UPI checkout smooth, since digital payments dominate revenue.
